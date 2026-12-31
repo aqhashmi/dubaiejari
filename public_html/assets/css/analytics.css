@@ -1,0 +1,27 @@
+/* Consent is non-modal and keeps the existing enquiry tools accessible. */
+.analytics-consent[hidden], [data-analytics-settings][hidden] { display: none !important; }
+.analytics-consent {
+  position: fixed; z-index: 96; inset-inline-start: 16px; bottom: 24px;
+  width: min(440px, calc(100% - 32px)); max-height: min(70vh, 420px);
+  overflow: auto; padding: 20px; background: #fff; color: #0b192c;
+  border: 1px solid #b7c4d6; border-radius: 16px; box-shadow: 0 12px 40px #0b192c30;
+}
+.analytics-consent h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.analytics-consent p { margin: 8px 0 14px; font-size: .94rem; }
+.analytics-consent a { color: #0059bb; text-decoration: underline; }
+.analytics-consent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.analytics-consent-actions button {
+  flex: 1 1 145px; min-height: 44px; padding: 8px 12px;
+  font: inherit; font-weight: 700; background: #fff; color: #0b192c;
+  border: 1px solid #526176; border-radius: 10px; cursor: pointer;
+}
+.analytics-consent-actions button:hover { background: #f0f4f8; }
+[data-analytics-settings] {
+  display: block; font: inherit; font-size: .9rem; color: #cad6e5;
+  text-decoration: underline; background: none; border: 0; padding: 0;
+  text-align: start; cursor: pointer; margin: 8px 0;
+}
+.analytics-consent :focus-visible, [data-analytics-settings]:focus-visible { outline: 3px solid #0068d9; outline-offset: 3px; }
+@media(max-width: 800px) {
+  .analytics-consent { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); max-height: 55vh; }
+}
