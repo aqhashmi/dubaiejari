@@ -6,7 +6,7 @@ if(!empty($d['website']))fail('Invalid request.','طلب غير صالح.');
 if(($d['consent']??'')!=='yes')fail('Consent is required.','الموافقة مطلوبة.');
 $kind=field($d,'kind',20);if(!in_array($kind,['contact','apply'],true))fail('Invalid request.','طلب غير صالح.');
 $name=field($d,'name',160);$email=field($d,'email',254);$phone=field($d,'phone',40);$message=field($d,'message',3000);$service=field($d,'service',40);
-if(!filter_var($email,FILTER_VALIDATE_EMAIL)||!preg_match('/^\+?[0-9() .-]{7,40}$/',$phone)||preg_match('/[\r\n]/',$name))fail('Please enter valid contact details.','يرجى إدخال بيانات اتصال صحيحة.');
+if(!filter_var($email,FILTER_VALIDATE_EMAIL)||!preg_match('/^\+?[0-9() .-]{7,40}$/',$phone)||preg_match('/[\r\n]/',$name)||preg_match('/[\r\n]/',$email))fail('Please enter valid contact details.','يرجى إدخال بيانات اتصال صحيحة.');
 $services=['virtual-ejari','ejari-registration','ejari-renewal','ejari-cancellation','commercial-ejari','residential-ejari','virtual-office','office-rental','business-centres','business-setup','trade-license-renewal','pro-services','other'];
 if(!in_array($service,$services,true))fail('Choose a valid service.','اختر خدمة صالحة.');
 $customer=$kind==='apply'?field($d,'customer',20):'';
@@ -17,11 +17,35 @@ $body="Reference: $reference\nRequest: $kind\nService: $service\nCustomer: $cust
 // The customer receives success only after a private file has been written.
 $record=['reference'=>$reference,'received_at'=>gmdate(DATE_ATOM),'kind'=>$kind,'service'=>$service,'customer_type'=>$customer,'name'=>$name,'email'=>$email,'phone'=>$phone,'message'=>$message,'consent'=>true,'email_notification'=>'pending'];
 $path=save_enquiry($c,$reference,$record);
-$notification='not_configured';
-if(filter_var($c['recipient']??'',FILTER_VALIDATE_EMAIL)&&filter_var($c['smtp_user']??'',FILTER_VALIDATE_EMAIL)&&!empty($c['smtp_password'])){
-  try{send_mail($c,$c['recipient'],'Website request '.$reference,$body,$email);$notification='sent';}
-  catch(Throwable $x){$notification='failed';error_log('DES email notification failed for '.$reference);}
-}else{error_log('DES email notification not configured; enquiry '.$reference.' saved privately');}
+// The owner expressly requested all website inquiries go to this mailbox.
+$recipient='info@dubaiejariservices.com';
+$subject='Website request '.$reference;
+$notification='failed';
+$transport='none';
+if(filter_var($c['smtp_user']??'',FILTER_VALIDATE_EMAIL)&&!empty($c['smtp_password'])){
+  try{
+    send_mail($c,$recipient,$subject,$body,$email);
+    $notification='sent';$transport='smtp';
+  }catch(Throwable $x){error_log('DES SMTP enquiry notification failed for '.$reference);}
+}
+// Hostinger's built-in mail transport is a best-effort fallback. Never use the
+// visitor's email as From or recipient; use only a validated Reply-To header.
+if($notification!=='sent'&&function_exists('mail')){
+  try{
+    $headers=[
+      'From'=>'Dubai Ejari Services <info@dubaiejariservices.com>',
+      'Reply-To'=>$email,
+      'MIME-Version'=>'1.0',
+      'Content-Type'=>'text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding'=>'base64',
+    ];
+    if(mail($recipient,$subject,chunk_split(base64_encode($body),76,"\r\n"),$headers)){
+      $notification='sent';$transport='hostinger_mail';
+    }
+  }catch(Throwable $x){error_log('DES Hostinger mail fallback failed for '.$reference);}
+}
+if($notification!=='sent')error_log('DES enquiry '.$reference.' saved privately; email notification not accepted');
+$record['email_transport']=$transport;
 $record['email_notification']=$notification;
 update_enquiry($path,$record);
 unset($_SESSION['csrf'],$_SESSION['csrf_time']);

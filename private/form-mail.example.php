@@ -7,5 +7,5 @@ return [
   'smtp_security' => 'ssl',
   'smtp_user' => 'info@dubaiejariservices.com',
   'smtp_password' => '',
-  'recipient' => 'aqhashmi334@gmail.com',
+  'recipient' => 'info@dubaiejariservices.com', // Inquiry recipient is enforced in submit.php
 ];

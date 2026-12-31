@@ -2,7 +2,7 @@ DUBAI EJARI SERVICES — FORM REPAIR (Hostinger)
 
 This is an incremental form repair. Do NOT reinstall the whole website.
 Your sender: info@dubaiejariservices.com
-Your recipient: aqhashmi334@gmail.com
+Your recipient: info@dubaiejariservices.com
 SMTP host: smtp.hostinger.com, port 465, implicit TLS/SSL.
 
 1. BACK UP
@@ -28,7 +28,7 @@ DO NOT put "private" under public_html. On the usual Hostinger layout:
 Upload private/form-mail.example.php to that private folder.
 Rename it to form-mail.php (don't overwrite an existing form-mail.php without backing it up).
 Edit the file and enter your actual Hostinger MAILBOX password on the smtp_password line.
-Sender and recipient are already set. Password is NOT the hPanel password.
+Sender and recipient are already set. The server-side inquiry recipient is enforced in submit.php regardless of a previous private recipient setting. Password is NOT the hPanel password. If SMTP is unavailable, the website attempts Hostinger PHP mail as a fallback.
 If your password contains an apostrophe or backslash, escape it in PHP with a backslash.
 Keep the file readable only by the hosting account / PHP user (600 when supported).
 NEVER send the password in chat or expose the file in public_html.
@@ -39,12 +39,12 @@ Ensure PHP 8.2+ and HTTPS are enabled. Open the website in a private/incognito b
 Open https://dubaiejariservices.com/api/token.php in that browser.
 It should return JSON with "ok":true (do not share the token). If it returns an error, note the support code.
 Open https://dubaiejariservices.com/apply.html and submit a test request using your own details.
-The form should show a reference beginning DES-. Check Gmail Inbox and Spam.
+The form should show a reference beginning DES-. Check info@dubaiejariservices.com Inbox and Spam.
 Check Hostinger File Manager: private/storage/enquiries/DES-....json
 (If existing private/config.php sets another storage path, look there instead.)
 The record has email_notification: sent, failed, not_configured, or pending. "sent" means the
-SMTP server accepted it; final inbox placement is not guaranteed.
-If the new form works but Gmail is empty, verify mailbox password and Hostinger outbound SMTP settings.
+mail transport accepted it; final inbox placement is not guaranteed. The email_transport field indicates smtp or hostinger_mail.
+If the new form works but the business mailbox is empty, verify mailbox password and Hostinger outbound SMTP settings.
 For STARTTLS, change both smtp_port to 587 and smtp_security to starttls.
 
 5. WHAT CHANGED
