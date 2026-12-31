@@ -1,1 +1,0 @@
-This folder belongs outside public_html. Rename config.example.php to config.php only after entering real credentials. Rename quotes.example.json to quotes.json. Never place config.php, quote records, or storage in public_html.
